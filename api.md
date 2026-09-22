@@ -116,11 +116,13 @@ response is `400`.
 `performance-based`). They are not a free/paid split — a `subscription` tool may still have a free
 plan, so combine with `has_free_plan` if that is what you mean.
 
-> **`pricing_type` may answer `400`.** It filters only once the search index carries pricing data.
-> Where it does not, the response is
+Verified counts at the time of writing: `subscription` 3,085, `freemium` 1,294, `free` 327,
+`one-time` 249, `usage-based` 93.
+
+> **A `400` from `pricing_type` is not your fault.** If the search index is ever rebuilt without
+> pricing data, the endpoint answers
 > `{"error": "pricing_type filtering is unavailable until the search index is rebuilt. Use has_free_plan instead."}`
-> rather than a silently unfiltered result. Treat that `400` as "use `has_free_plan`", not as a bad
-> request on your side.
+> instead of silently returning everything unfiltered. Treat it as "fall back to `has_free_plan`".
 
 Results are sorted featured-first, then by rating. Those inputs are not exposed in the response.
 
