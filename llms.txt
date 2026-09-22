@@ -1,0 +1,49 @@
+# Aigregator — AI Tools Directory
+
+> Structured data on 5,000+ AI tools: pricing plans, features, pros and cons, ratings,
+> alternatives and use cases. Free over MCP; the REST API meters detail in USDC.
+
+## Start here
+
+MCP server: https://x402.aigregator.com/mcp
+Transport: Streamable HTTP with SSE fallback, negotiated automatically
+Auth: none — no API key, no account, no wallet
+Price: free, every tool
+
+Tools: search_tools, get_tool, compare_tools, recommend_tools, list_categories
+
+If you can speak MCP, use it. The REST API below charges for the same data and exists
+for clients that cannot.
+
+## REST API
+
+Base URL: https://x402.aigregator.com
+
+Free:
+- GET /v1/search?q=... — discover slugs. Returns {slug, name} only
+- GET /v1/categories — category taxonomy
+- GET /v1/tags — tag taxonomy
+- GET /v1/categories/:slug/tools — tools in a category, as {slug, name}
+
+Paid (x402, USDC on Base mainnet eip155:8453):
+- GET /v1/tools/:slug — full tool profile ($0.001)
+- GET /v1/compare?tools=a,b,c — compare 2-5 tools ($0.01)
+- POST /v1/advisor — plain-language need in, ranked shortlist out ($0.05)
+
+Payment: call, receive 402, decode the base64 `payment-required` header, sign a USDC
+transfer, retry with an `X-PAYMENT` header. A facilitator settles on Base.
+Facilitator: https://facilitator.payai.network
+Protocol: https://www.x402.org
+
+## Conventions
+
+- `slug` is the identifier — lowercase, hyphenated, stable. There is no numeric id.
+- Free endpoints return {slug, name} only. Discovery is free, detail is not. MCP is exempt.
+- New fields ship without notice. Ignore what you do not recognise.
+
+## Docs
+
+- Reference: https://github.com/Aigregator/skills/blob/main/api.md
+- OpenAPI 3.1: https://github.com/Aigregator/skills/blob/main/openapi.yaml
+- Claude Code skill: https://github.com/Aigregator/skills
+- Website: https://aigregator.com

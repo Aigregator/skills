@@ -1,0 +1,444 @@
+openapi: 3.1.0
+
+info:
+  title: Aigregator API
+  version: "1.0.0"
+  summary: Structured data on 5,000+ AI tools, with free discovery and USDC-metered detail.
+  description: |
+    Aigregator is a directory of AI tools. This specification covers the REST surface.
+
+    There is also a **free MCP server** at `https://x402.aigregator.com/mcp` that exposes the same
+    data — including the endpoints priced here — at no cost and with no authentication. If your
+    client can speak MCP, prefer it. The REST prices exist for clients that cannot.
+
+    Authentication is not account-based. The three paid endpoints answer `402 Payment Required`
+    with x402 payment requirements in the `payment-required` header; you settle in USDC on Base
+    mainnet and retry with an `X-PAYMENT` header. Payment is the access control.
+  license:
+    name: MIT
+    identifier: MIT
+  contact:
+    name: Aigregator
+    url: https://aigregator.com
+
+servers:
+  - url: https://x402.aigregator.com
+    description: Production
+
+# No authentication by default. There are no accounts and no API keys; the three paid
+# operations opt in to `x402Payment` individually.
+security: []
+
+tags:
+  - name: Discovery
+    description: Free. Find slugs and browse the taxonomy.
+  - name: Tools
+    description: Tool profiles and comparisons. Metered in USDC.
+  - name: Advisor
+    description: Plain-language need in, ranked shortlist out. Metered in USDC.
+  - name: Service
+    description: Free. Overview, health and usage.
+
+paths:
+  /v1/search:
+    get:
+      tags: [Discovery]
+      operationId: searchTools
+      summary: Search tools (free)
+      description: |
+        Returns `{slug, name}` per result and nothing else. This is an existence check meant to feed
+        `/v1/tools/{slug}`; descriptions and ratings are deliberately withheld.
+
+        At least one of `q`, `category`, `pricing_type` or `has_free_plan` is required.
+
+        `pricing_type` filters only once the search index carries pricing data. Where it does not,
+        the response is `400` telling you to use `has_free_plan` — never a silently unfiltered
+        result.
+      parameters:
+        - name: q
+          in: query
+          description: Keyword, matched against name, description, category and tags.
+          schema: { type: string }
+        - name: category
+          in: query
+          description: Exact category name, case-insensitive.
+          schema: { type: string }
+        - name: pricing_type
+          in: query
+          description: |
+            Case-insensitive. Not a free/paid split — a `subscription` tool may still have a free
+            plan, so combine with `has_free_plan` if that is what you mean. Answers `400` where the
+            index has no pricing data.
+          schema:
+            type: string
+            enum: [subscription, freemium, free, one-time, usage-based]
+            description: |
+              The common values. A small tail of others exists in the catalogue (`custom`,
+              `credit`, `pay-as-you-go`, `performance-based`) and is accepted.
+        - name: has_free_plan
+          in: query
+          schema: { type: string, enum: ["true", "false"] }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0, minimum: 0 }
+      responses:
+        "200":
+          description: Matching tools.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchResponse" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /v1/categories:
+    get:
+      tags: [Discovery]
+      operationId: listCategories
+      summary: List categories (free)
+      responses:
+        "200":
+          description: The category taxonomy.
+          content:
+            application/json:
+              schema: { type: array, items: { type: object } }
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /v1/tags:
+    get:
+      tags: [Discovery]
+      operationId: listTags
+      summary: List tags (free)
+      responses:
+        "200":
+          description: The tag taxonomy.
+          content:
+            application/json:
+              schema: { type: array, items: { type: object } }
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /v1/categories/{slug}/tools:
+    get:
+      tags: [Discovery]
+      operationId: listCategoryTools
+      summary: List tools in a category (free)
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Tools in the category, as slug and name only.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CategoryTools" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/tools/{slug}:
+    get:
+      tags: [Tools]
+      operationId: getTool
+      security:
+        - x402Payment: []
+      summary: Get a full tool profile ($0.001)
+      description: |
+        The complete profile: descriptions, pricing plans, features, pros, cons, ratings,
+        alternatives, use cases, target audience, platforms and integrations.
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          description: Lowercase, hyphenated identifier, e.g. `chatgpt`.
+          schema: { type: string }
+      responses:
+        "200":
+          description: The tool profile.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tool" }
+        "402":
+          $ref: "#/components/responses/PaymentRequired"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/compare:
+    get:
+      tags: [Tools]
+      operationId: compareTools
+      security:
+        - x402Payment: []
+      summary: Compare 2-5 tools ($0.01)
+      description: |
+        Payment gates this route before the handler validates, so an unpaid request with a bad
+        `tools` value answers `402`, not `400`. Validate the slug count client-side.
+      parameters:
+        - name: tools
+          in: query
+          required: true
+          description: 2 to 5 comma-separated slugs.
+          example: chatgpt,claude,gemini
+          schema: { type: string }
+      responses:
+        "200":
+          description: |
+            The compared tools. A partial match still succeeds, so `found` may be smaller than the
+            length of `compared`.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompareResponse" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "402":
+          $ref: "#/components/responses/PaymentRequired"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/advisor:
+    post:
+      tags: [Advisor]
+      operationId: recommendTools
+      security:
+        - x402Payment: []
+      summary: Recommend tools for a need ($0.05)
+      description: |
+        Describe a job in natural language and get a ranked, explained shortlist.
+
+        Retrieval is deterministic embedding search; ranking uses typed judgments rather than
+        generated text. `price` and `url` come from the catalogue and `why` is composed from
+        structured answers, so no field is model-invented.
+
+        Payment settles before body validation, so a malformed body can still be charged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdvisorRequest" }
+      responses:
+        "200":
+          description: |
+            The shortlist. An empty `recommendations` array with an explanatory `summary` means
+            nothing matched closely enough; it is a valid answer, not an error.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdvisorResponse" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "402":
+          $ref: "#/components/responses/PaymentRequired"
+
+  /:
+    get:
+      tags: [Service]
+      operationId: getOverview
+      summary: API overview (free)
+      responses:
+        "200":
+          description: Endpoint list, pricing and payment configuration.
+          content:
+            application/json:
+              schema: { type: object }
+
+  /health:
+    get:
+      tags: [Service]
+      operationId: getHealth
+      summary: Health check (free)
+      responses:
+        "200":
+          description: Service health.
+          content:
+            application/json:
+              schema: { type: object }
+
+  /stats:
+    get:
+      tags: [Service]
+      operationId: getStats
+      summary: Usage and revenue analytics (free)
+      responses:
+        "200":
+          description: Aggregate request and revenue counters.
+          content:
+            application/json:
+              schema: { type: object }
+
+  /llms.txt:
+    get:
+      tags: [Service]
+      operationId: getLlmsTxt
+      summary: Agent discovery document (free)
+      responses:
+        "200":
+          description: Plain-text summary of the API for agents.
+          content:
+            text/plain:
+              schema: { type: string }
+
+components:
+  securitySchemes:
+    x402Payment:
+      type: apiKey
+      in: header
+      name: X-PAYMENT
+      description: |
+        Proof of an x402 payment. You do not obtain this in advance: call the endpoint without it,
+        receive `402` with base64-encoded requirements in the `payment-required` header, sign a USDC
+        transfer on Base mainnet (`eip155:8453`, scheme `exact`), then retry the identical request
+        with the proof in this header. There is no account and no long-lived credential.
+
+  schemas:
+    SearchResponse:
+      type: object
+      required: [total, offset, limit, results]
+      properties:
+        query: { type: [string, "null"] }
+        filters:
+          type: object
+          properties:
+            category: { type: [string, "null"] }
+            pricing_type: { type: [string, "null"] }
+            has_free_plan: { type: [string, "null"] }
+        total: { type: integer, description: Matches before paging. }
+        offset: { type: integer }
+        limit: { type: integer }
+        results:
+          type: array
+          items: { $ref: "#/components/schemas/ToolRef" }
+
+    ToolRef:
+      type: object
+      required: [slug, name]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+
+    CategoryTools:
+      type: object
+      required: [slug, total_count, tools]
+      properties:
+        category: { type: [string, "null"] }
+        slug: { type: string }
+        total_count: { type: integer }
+        tools:
+          type: array
+          items: { $ref: "#/components/schemas/ToolRef" }
+
+    Tool:
+      type: object
+      description: |
+        The full profile. Additional fields ship without notice — ignore what you do not recognise.
+      properties:
+        name: { type: string }
+        name_slug: { type: string, description: The identifier. There is no numeric id. }
+        short_description: { type: string }
+        description: { type: string }
+        category: { type: string }
+        tags: { type: array, items: { type: string } }
+        pricing: { type: object }
+        features: { type: array, items: { type: string } }
+        pros: { type: array, items: { type: string } }
+        cons: { type: array, items: { type: string } }
+        alternatives:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              name_slug: { type: [string, "null"] }
+        stats: { type: object }
+        featured: { type: boolean }
+      additionalProperties: true
+
+    CompareResponse:
+      type: object
+      required: [compared, found, tools]
+      properties:
+        compared: { type: array, items: { type: string } }
+        found: { type: integer }
+        tools: { type: array, items: { $ref: "#/components/schemas/Tool" } }
+
+    AdvisorRequest:
+      type: object
+      required: [need]
+      properties:
+        need:
+          type: string
+          minLength: 3
+          description: Natural language, not keywords. Pass the user's own wording.
+          example: transcribe podcast episodes and write show notes
+        filters:
+          type: object
+          description: All keys optional. Unrecognised keys are ignored.
+          properties:
+            category: { type: string }
+            freePlan: { type: boolean }
+            minRating: { type: number, minimum: 0, maximum: 5 }
+
+    AdvisorResponse:
+      type: object
+      required: [summary, recommendations]
+      properties:
+        summary: { type: string }
+        recommendations:
+          type: array
+          maxItems: 5
+          items: { $ref: "#/components/schemas/Recommendation" }
+
+    Recommendation:
+      type: object
+      required: [slug, name, why, price, url, score]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        why:
+          type: string
+          description: Composed from structured judgments, not generated. Safe to quote.
+        price: { type: string, description: "From the catalogue, never model-generated." }
+        url: { type: string, format: uri }
+        score: { type: number, minimum: 0, maximum: 10 }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        slug: { type: string }
+        hint: { type: string }
+
+  responses:
+    BadRequest:
+      description: Missing or invalid parameter. The message names it.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+    NotFound:
+      description: No such tool, category or route.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+    Unavailable:
+      description: Taxonomy data temporarily unavailable.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+    PaymentRequired:
+      description: |
+        x402 payment required. Requirements are base64-encoded in the `payment-required` header.
+        Sign a USDC transfer on Base mainnet (`eip155:8453`, scheme `exact`) and retry the identical
+        request with an `X-PAYMENT` header.
+      headers:
+        payment-required:
+          description: Base64-encoded x402 payment requirements.
+          schema: { type: string }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }

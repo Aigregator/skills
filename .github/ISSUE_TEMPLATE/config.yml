@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Aigregator/skills/security/advisories/new
+    about: Please do not open a public issue for a security problem.
+  - name: Submit an AI tool to the directory
+    url: https://aigregator.com/submit
+    about: Adding or updating a listing happens on the site, not here.
+  - name: Something wrong with a listing
+    url: mailto:admin@aigregator.com
+    about: Wrong pricing, a dead link or an outdated description. Tell us which tool.

@@ -1,0 +1,36 @@
+name: API bug
+description: An endpoint or MCP tool behaves differently from the reference.
+labels: ["api", "bug"]
+body:
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - MCP server
+        - REST API (free endpoint)
+        - REST API (paid endpoint)
+    validations:
+      required: true
+  - type: input
+    id: endpoint
+    attributes:
+      label: Endpoint or tool
+      placeholder: "GET /v1/compare  —  or  —  recommend_tools"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+      description: Quote the line in api.md you were going by, if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Request
+      description: The curl command or tool call. Remove anything private.
+      render: shell
+    validations:
+      required: true

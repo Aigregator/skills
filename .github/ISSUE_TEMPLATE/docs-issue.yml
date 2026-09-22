@@ -1,0 +1,23 @@
+name: Documentation problem
+description: api.md, openapi.yaml or the skill is wrong, unclear or out of date.
+labels: ["docs"]
+body:
+  - type: dropdown
+    id: file
+    attributes:
+      label: File
+      options:
+        - api.md
+        - openapi.yaml
+        - skills/aigregator/SKILL.md
+        - README.md
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: Quote the passage. If it contradicts the live API, say what the API actually did.
+    validations:
+      required: true

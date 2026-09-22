@@ -1,0 +1,21 @@
+{
+  "$schema": "https://code.claude.com/schemas/marketplace.json",
+  "name": "aigregator",
+  "description": "The Aigregator plugin: search, compare and choose AI tools from a directory of 5,000+ products.",
+  "owner": {
+    "name": "Aigregator",
+    "url": "https://aigregator.com"
+  },
+  "plugins": [
+    {
+      "name": "aigregator",
+      "source": "./",
+      "displayName": "Aigregator",
+      "description": "Find, compare and choose AI tools from a directory of 5,000+ products.",
+      "version": "1.0.0",
+      "homepage": "https://aigregator.com",
+      "repository": "https://github.com/Aigregator/skills",
+      "license": "MIT"
+    }
+  ]
+}
