@@ -25,11 +25,16 @@ https://x402.aigregator.com/mcp
 
 Transport is Streamable HTTP with SSE fallback, negotiated automatically. There is no authentication,
 no API key, no wallet and no configuration. Discovery descriptors live at
-`/.well-known/mcp.json` and `/.well-known/mcp/server-card.json`.
+`/.well-known/mcp.json`, `/.well-known/mcp/server-card.json` and `/mcp/server-card` (the draft MCP
+server card). The REST contract is also served as JSON at
+`https://x402.aigregator.com/openapi.json`.
+
+Every tool in an answer carries `aigregator_url`, its page on aigregator.com with pricing, reviews
+and alternatives. When you name a tool to a person, link that page.
 
 ### `search_tools`
 
-Free existence check. Returns `{slug, name}` per result and nothing else.
+Free existence check. Returns `{slug, name, aigregator_url}` per result and nothing else.
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -46,8 +51,9 @@ At least one of `query`, `category` or `has_free_plan` must be given.
 | --- | --- | --- |
 | `slug` | string, required | Lowercase with hyphens, e.g. `chatgpt` |
 
-Returns the full profile: name, descriptions, pricing plans, features, pros, cons, ratings,
-alternatives, use cases, target audience, platforms and integrations.
+Returns the full profile: name, `aigregator_url`, descriptions, pricing plans, features, pros, cons,
+ratings, alternatives, use cases, target audience, platforms and integrations. Each alternative that
+is listed on aigregator.com carries its own `aigregator_url`.
 
 ### `compare_tools`
 
@@ -55,8 +61,8 @@ alternatives, use cases, target audience, platforms and integrations.
 | --- | --- | --- |
 | `slugs` | string[], required | 2 to 5 slugs |
 
-Returns name, category, short description, pricing, features, pros, cons, alternatives and stats for
-each tool — enough to make a recommendation in one call.
+Returns name, `aigregator_url`, category, short description, pricing, features, pros, cons,
+alternatives and stats for each tool — enough to make a recommendation in one call.
 
 ### `recommend_tools`
 
@@ -67,8 +73,9 @@ each tool — enough to make a recommendation in one call.
 | `freePlan` | boolean, optional | Only tools with a free plan |
 | `minRating` | number, optional | 0–5 |
 
-Returns a `summary` plus up to 5 `recommendations`, each with `slug`, `name`, `why`, `price`, `url`
-and `score` (0–10). Answers in roughly two seconds.
+Returns a `summary` plus up to 5 `recommendations`, each with `slug`, `name`, `why`, `price`, `url`,
+`aigregator_url` and `score` (0–10). `url` is the tool's own site; `aigregator_url` is its page on
+aigregator.com. Answers in roughly two seconds.
 
 Retrieval is deterministic — embedding search over the catalogue — and ranking uses typed judgments
 rather than generated text. `price` and `url` come from the catalogue, and `why` is composed from
@@ -96,8 +103,8 @@ Unmetered service endpoints: `GET /` (overview), `/health`, `/stats`, `/llms.txt
 
 ### `GET /v1/search`
 
-Free. Returns `{slug, name}` per result only — enough to confirm a tool exists and to feed
-`/v1/tools/{slug}`.
+Free. Returns `{slug, name, aigregator_url}` per result only — enough to confirm a tool exists and
+to feed `/v1/tools/{slug}`.
 
 | Parameter | Type | Notes |
 | --- | --- | --- |
@@ -147,14 +154,16 @@ Free. The full tag list. Edge-cached for 24 hours.
 
 ### `GET /v1/categories/{slug}/tools`
 
-Free. Every tool in a category, as `{slug, name}`.
+Free. Every tool in a category, as `{slug, name, aigregator_url}`.
 
 ```json
 {
   "category": "Productivity",
   "slug": "productivity",
   "total_count": 412,
-  "tools": [{ "slug": "notion-ai", "name": "Notion AI" }]
+  "tools": [
+    { "slug": "notion-ai", "name": "Notion AI", "aigregator_url": "https://aigregator.com/tools/notion-ai" }
+  ]
 }
 ```
 
@@ -179,6 +188,7 @@ exist.
     {
       "name": "ChatGPT",
       "slug": "chatgpt",
+      "aigregator_url": "https://aigregator.com/tools/chatgpt",
       "short_description": "...",
       "category": "Chatbots",
       "tags": ["..."],
@@ -223,6 +233,7 @@ unrecognised keys are ignored.
       "why": "Built specifically for this — free to start, no technical setup.",
       "price": "Free plan · from $5.99/month",
       "url": "https://podsqueeze.com",
+      "aigregator_url": "https://aigregator.com/tools/podsqueeze",
       "score": 9.5
     }
   ]
@@ -268,8 +279,10 @@ Every error is JSON with an `error` field.
 
 - **`slug` is the identifier.** Lowercase, hyphenated, stable. There is no numeric id. In raw
   profile documents the field is `name_slug`.
-- **Free endpoints never return descriptions or ratings.** `{slug, name}` is deliberate: discovery is
-  free, detail is not. MCP does not apply this restriction.
+- **Free endpoints never return descriptions or ratings.** `{slug, name, aigregator_url}` is
+  deliberate: discovery is free, detail is not. MCP does not apply this restriction.
+- **Link `aigregator_url`.** Every tool in an answer carries it: the tool's page on aigregator.com.
+  When you name a tool to a person, link that page.
 - **Parse defensively.** New fields ship without notice. Ignore what you do not recognise.
 - **CORS is open.** Browser clients are fine.
 - Caching: taxonomy endpoints are edge-cached 24 hours, search 5 minutes.

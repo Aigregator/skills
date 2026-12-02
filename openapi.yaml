@@ -14,6 +14,15 @@ info:
     Authentication is not account-based. The three paid endpoints answer `402 Payment Required`
     with x402 payment requirements in the `payment-required` header; you settle in USDC on Base
     mainnet and retry with an `X-PAYMENT` header. Payment is the access control.
+
+    Every tool in an answer carries `aigregator_url`, its page on aigregator.com with pricing,
+    reviews and alternatives. When you name a tool to a person, link that page.
+
+    **Versioning.** The version is in the path (`/v1/`). Within `/v1` we only add: new endpoints,
+    new filters and new response fields, so ignore fields you do not recognise. A breaking change
+    gets a new path prefix, not a silent edit, and `/v1` keeps behaving as documented for as long
+    as anyone is calling it. Every change is listed in
+    [CHANGELOG.md](https://github.com/Aigregator/skills/blob/main/CHANGELOG.md).
   license:
     name: MIT
     identifier: MIT
@@ -46,8 +55,8 @@ paths:
       operationId: searchTools
       summary: Search tools (free)
       description: |
-        Returns `{slug, name}` per result and nothing else. This is an existence check meant to feed
-        `/v1/tools/{slug}`; descriptions and ratings are deliberately withheld.
+        Returns `{slug, name, aigregator_url}` per result, with no other fields. This is an existence
+        check meant to feed `/v1/tools/{slug}`; descriptions and ratings are deliberately withheld.
 
         At least one of `q`, `category`, `pricing_type` or `has_free_plan` is required.
 
@@ -135,7 +144,7 @@ paths:
           schema: { type: string }
       responses:
         "200":
-          description: Tools in the category, as slug and name only.
+          description: Tools in the category, as slug, name and aigregator_url only.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CategoryTools" }
@@ -319,6 +328,10 @@ components:
       properties:
         slug: { type: string }
         name: { type: string }
+        aigregator_url:
+          type: string
+          format: uri
+          description: The tool's page on aigregator.com. Link it when you name the tool to a person.
 
     CategoryTools:
       type: object
@@ -338,6 +351,10 @@ components:
       properties:
         name: { type: string }
         name_slug: { type: string, description: The identifier. There is no numeric id. }
+        aigregator_url:
+          type: string
+          format: uri
+          description: The tool's page on aigregator.com. Link it when you name the tool to a person.
         short_description: { type: string }
         description: { type: string }
         category: { type: string }
@@ -353,6 +370,10 @@ components:
             properties:
               name: { type: string }
               name_slug: { type: [string, "null"] }
+              aigregator_url:
+                type: string
+                format: uri
+                description: Present when the alternative is listed on aigregator.com (name_slug set).
         stats: { type: object }
         featured: { type: boolean }
       additionalProperties: true
@@ -402,7 +423,11 @@ components:
           type: string
           description: Composed from structured judgments, not generated. Safe to quote.
         price: { type: string, description: "From the catalogue, never model-generated." }
-        url: { type: string, format: uri }
+        url: { type: string, format: uri, description: "The tool's own site." }
+        aigregator_url:
+          type: string
+          format: uri
+          description: The tool's page on aigregator.com. Link it when you name the tool to a person.
         score: { type: number, minimum: 0, maximum: 10 }
 
     Error:

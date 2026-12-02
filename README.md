@@ -36,8 +36,8 @@ No API key, no account, no wallet. Every MCP tool is free.
 
 ## The five tools
 
-- **`search_tools`** — find candidate slugs. Returns `{slug, name}` only, so it is a cheap existence
-  check rather than an answer.
+- **`search_tools`** — find candidate slugs. Returns `{slug, name, aigregator_url}` only, so it is a
+  cheap existence check rather than an answer.
 - **`get_tool`** — the full profile for one slug.
 - **`compare_tools`** — 2 to 5 tools side by side in one call.
 - **`recommend_tools`** — describe a job in plain language, get a ranked and explained shortlist.

@@ -59,7 +59,7 @@ Research that follows this policy is welcome and we will not pursue you for it.
   lives on a separate router outside `/v1/*` precisely so it cannot bypass that gate by ordering
 - Payments settle through an external facilitator on Base mainnet. We never take custody of a
   caller's funds and never ask for a private key
-- Free discovery endpoints return `{slug, name}` only, so an unpaid caller cannot enumerate profile
-  data through search
+- Free discovery endpoints return `{slug, name, aigregator_url}` only, so an unpaid caller cannot
+  enumerate profile data through search
 - CORS is open by design on a read-only public API. There is no cookie, session or bearer token for
   a cross-origin request to steal

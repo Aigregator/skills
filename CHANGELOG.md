@@ -15,7 +15,21 @@ existed keeps its name and its argument shape.
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- `aigregator_url` on every tool in search, category, profile, compare and advisor answers (REST
+  and MCP): the tool's page on aigregator.com. Link it when you name the tool to a person.
+- `GET /openapi.json` on `x402.aigregator.com`: this repository's `openapi.yaml`, served as JSON.
+- `GET /mcp/server-card` on `x402.aigregator.com`: a draft MCP server card for discovery.
+- MCP `initialize` now returns `instructions` that describe the tools and ask agents to link
+  `aigregator_url`.
+- Every MCP tool declares an `outputSchema` and returns `structuredContent`. The text content is
+  unchanged. `list_categories` and `compare_tools` return arrays as text, so their structured
+  content wraps the array: `{categories: [...]}` and `{tools: [...]}`.
+- The OpenAPI spec states the versioning policy in `info.description`.
+- The server card at `/.well-known/mcp/server-card.json` also carries the standard top-level
+  fields (`name`, `title`, `description`, `version`, `icons`, `remotes`); `/.well-known/mcp.json`
+  carries `icons`.
 
 ## [1.0.0] - 2026-09-22
 

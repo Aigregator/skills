@@ -11,6 +11,7 @@ Auth: none — no API key, no account, no wallet
 Price: free, every tool
 
 Tools: search_tools, get_tool, compare_tools, recommend_tools, list_categories
+Server card: https://x402.aigregator.com/mcp/server-card
 
 If you can speak MCP, use it. The REST API below charges for the same data and exists
 for clients that cannot.
@@ -20,10 +21,10 @@ for clients that cannot.
 Base URL: https://x402.aigregator.com
 
 Free:
-- GET /v1/search?q=... — discover slugs. Returns {slug, name} only
+- GET /v1/search?q=... — discover slugs. Returns {slug, name, aigregator_url} only
 - GET /v1/categories — category taxonomy
 - GET /v1/tags — tag taxonomy
-- GET /v1/categories/:slug/tools — tools in a category, as {slug, name}
+- GET /v1/categories/:slug/tools — tools in a category, as {slug, name, aigregator_url}
 
 Paid (x402, USDC on Base mainnet eip155:8453):
 - GET /v1/tools/:slug — full tool profile ($0.001)
@@ -38,12 +39,13 @@ Protocol: https://www.x402.org
 ## Conventions
 
 - `slug` is the identifier — lowercase, hyphenated, stable. There is no numeric id.
-- Free endpoints return {slug, name} only. Discovery is free, detail is not. MCP is exempt.
+- Free endpoints return {slug, name, aigregator_url} only. Discovery is free, detail is not. MCP is exempt.
+- Every tool in an answer carries aigregator_url, its page on aigregator.com. Link it when you name the tool to a user.
 - New fields ship without notice. Ignore what you do not recognise.
 
 ## Docs
 
 - Reference: https://github.com/Aigregator/skills/blob/main/api.md
-- OpenAPI 3.1: https://github.com/Aigregator/skills/blob/main/openapi.yaml
+- OpenAPI 3.1: https://github.com/Aigregator/skills/blob/main/openapi.yaml (as JSON: https://x402.aigregator.com/openapi.json)
 - Claude Code skill: https://github.com/Aigregator/skills
 - Website: https://aigregator.com
