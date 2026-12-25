@@ -1,7 +1,7 @@
 ---
 name: aigregator
 description: >-
-  Find, compare and choose AI tools from Aigregator's directory of 5,000+ products — pricing plans,
+  Find, compare and choose AI tools from Aigregator's directory of 4,000+ products — pricing plans,
   features, pros and cons, ratings, alternatives and use cases, plus a ranked recommendation from a
   plain-language description of a need. Use when the user asks which AI tool does something, asks for
   an alternative to a named tool, wants two or more AI tools compared, asks what an AI tool costs or

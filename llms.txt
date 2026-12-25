@@ -1,6 +1,6 @@
 # Aigregator — AI Tools Directory
 
-> Structured data on 5,000+ AI tools: pricing plans, features, pros and cons, ratings,
+> Structured data on 4,000+ AI tools: pricing plans, features, pros and cons, ratings,
 > alternatives and use cases. Free over MCP; the REST API meters detail in USDC.
 
 ## Start here

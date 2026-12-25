@@ -1,6 +1,6 @@
 # Aigregator API reference
 
-Aigregator is a directory of 5,000+ AI tools. This document is the contract for both public
+Aigregator is a directory of 4,000+ AI tools. This document is the contract for both public
 surfaces: a **free MCP server** and a **REST API metered in USDC**.
 
 Base URL for everything below: `https://x402.aigregator.com`

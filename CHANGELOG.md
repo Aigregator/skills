@@ -31,6 +31,11 @@ existed keeps its name and its argument shape.
   fields (`name`, `title`, `description`, `version`, `icons`, `remotes`); `/.well-known/mcp.json`
   carries `icons`.
 
+### Changed
+
+- The tool count in every description now reads `4,000+` instead of `5,000+`. Dead tools are removed
+  from the catalogue every week, so it is smaller than it was. No route or response shape changed.
+
 ## [1.0.0] - 2026-09-22
 
 First public release of the integration surface. The API has been live at `x402.aigregator.com`

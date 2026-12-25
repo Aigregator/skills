@@ -3,7 +3,7 @@ openapi: 3.1.0
 info:
   title: Aigregator API
   version: "1.0.0"
-  summary: Structured data on 5,000+ AI tools, with free discovery and USDC-metered detail.
+  summary: Structured data on 4,000+ AI tools, with free discovery and USDC-metered detail.
   description: |
     Aigregator is a directory of AI tools. This specification covers the REST surface.
 

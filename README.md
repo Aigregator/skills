@@ -1,6 +1,6 @@
 # Aigregator
 
-A directory of 5,000+ AI tools — pricing, features, pros and cons, ratings, alternatives and use
+A directory of 4,000+ AI tools — pricing, features, pros and cons, ratings, alternatives and use
 cases — built for agents to query.
 
 This repository is the public integration surface. The service runs at
