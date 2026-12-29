@@ -17,6 +17,9 @@ existed keeps its name and its argument shape.
 
 ### Added
 
+- Tool profiles can carry `pricing.status`, `pricing.plans[].price_yearly`, `pricing_history` and
+  `sources`. They appear when a tool is refreshed, so most profiles do not have them yet.
+- The advisor's price line uses the tool's own currency and says when a price is not known.
 - `aigregator_url` on every tool in search, category, profile, compare and advisor answers (REST
   and MCP): the tool's page on aigregator.com. Link it when you name the tool to a person.
 - `GET /openapi.json` on `x402.aigregator.com`: this repository's `openapi.yaml`, served as JSON.

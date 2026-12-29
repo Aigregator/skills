@@ -359,7 +359,50 @@ components:
         description: { type: string }
         category: { type: string }
         tags: { type: array, items: { type: string } }
-        pricing: { type: object }
+        pricing:
+          type: object
+          description: |
+            With no `plans` and both free flags false, the price is unknown: do not call the tool
+            paid. `status` then says why, on records that carry it.
+          properties:
+            status:
+              type: [string, "null"]
+              enum: [known, not_public, not_found, null]
+              description: Missing on records priced before this field existed.
+            currency: { type: string }
+            is_free: { type: boolean }
+            has_free_plan: { type: boolean }
+            has_trial: { type: boolean }
+            pricing_type: { type: string }
+            pricing_url:
+              type: [string, "null"]
+              description: The page the prices came from.
+            updated_at:
+              type: [string, "null"]
+              description: When the price was checked.
+            plans:
+              type: array
+              items:
+                type: object
+                properties:
+                  name: { type: string }
+                  price:
+                    type: number
+                    description: 0 is free, -1 means contact the vendor.
+                  price_yearly:
+                    type: [number, "null"]
+                    description: The total for one year, when the plan is also sold yearly.
+                  cycle: { type: string }
+                  limit: { type: [string, "null"] }
+                  features: { type: array, items: { type: string } }
+        pricing_history:
+          type: array
+          description: Older prices, oldest first. Trust only entries whose `status` is `known`.
+          items: { type: object }
+        sources:
+          type: array
+          description: Pages the facts came from.
+          items: { type: string, format: uri }
         features: { type: array, items: { type: string } }
         pros: { type: array, items: { type: string } }
         cons: { type: array, items: { type: string } }

@@ -55,6 +55,12 @@ Returns the full profile: name, `aigregator_url`, descriptions, pricing plans, f
 ratings, alternatives, use cases, target audience, platforms and integrations. Each alternative that
 is listed on aigregator.com carries its own `aigregator_url`.
 
+Prices: a plan's `price` is `0` when it is free and `-1` when you must contact the vendor.
+`price_yearly` is the total for one year. `pricing.status` is `known`, `not_public` (the vendor
+publishes no price) or `not_found`, and is missing on older records. With no plans and no free flag
+the price is unknown, so do not call the tool paid. `sources` lists the pages the facts came from.
+`pricing_history` holds older prices; trust only entries whose `status` is `known`.
+
 ### `compare_tools`
 
 | Field | Type | Notes |
